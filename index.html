@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🧵✨ Bracelet Cost Accounting (Manufacturing Costs)</title>
+  <style>
+    :root{
+      --bg:#fff7fb;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --accent:#7c3aed;
+      --accent2:#06b6d4;
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --line:#e5e7eb;
+      --soft:#f3f4f6;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--ink);
+      background:
+        radial-gradient(900px 600px at 15% 10%, #ffe4f2 0%, transparent 60%),
+        radial-gradient(800px 500px at 90% 0%, #dff8ff 0%, transparent 55%),
+        var(--bg);
+    }
+
+    header{
+      max-width:1200px;
+      margin:0 auto;
+      padding:18px 18px 10px;
+    }
+    .titleRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px;
+      background:linear-gradient(135deg, rgba(124,58,237,.12), rgba(6,182,212,.12));
+      border:1px solid rgba(124,58,237,.18);
+      border-radius:999px;
+      font-weight:800;
+      font-size:13px;
+    }
+    h1{margin:8px 0 2px; font-size:clamp(20px, 2.8vw, 30px); letter-spacing:-.02em;}
+    .sub{margin:0; color:var(--muted); line-height:1.45; max-width:95ch;}
+
+    /* ✅ Sticky outputs + separately scrollable inputs */
+    .layout{
+      max-width:1200px;
+      margin:0 auto;
+      padding:10px 18px 18px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+      height: calc(100vh - 120px);
+      min-height: 520px;
+    }
+
+    @media (max-width: 980px){
+      .layout{
+        grid-template-columns: 1fr;
+        height:auto;
+      }
+    }
+
+    .panel{
+      background:var(--card);
+      border:1px solid rgba(229,231,235,.9);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      min-height: 0; /* required for nested scroll */
+    }
+    .panelHead{
+      padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, #fff 0%, #fafafa 100%);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .panelHead h2{margin:0; font-size:15px; display:flex; gap:8px; align-items:center;}
+    .panelBody{
+      padding:12px 14px;
+      min-height:0;
+    }
+
+    .inputsScroll{
+      height:100%;
+      overflow:auto; /* <-- this is the magic */
+      padding-bottom: 12px;
+    }
+
+    .outputsStick{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+    .outputsScroll{
+      overflow:auto;
+      padding-bottom:12px;
+      min-height:0;
+    }
+
+    /* Cards inside */
+    .card{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+      padding:12px;
+      margin-bottom:12px;
+    }
+    .cardTitle{
+      font-weight:900;
+      font-size:13px;
+      display:flex;
+      gap:8px;
+      align-items:baseline;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .mini{font-size:12px; font-weight:700; color:var(--muted);}
+    .grid{display:grid; grid-template-columns: repeat(12,1fr); gap:10px;}
+    .field{
+      grid-column: span 6;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .field.small{grid-column: span 4;}
+    .field.wide{grid-column: span 12;}
+    @media (max-width: 760px){
+      .field,.field.small{grid-column: span 12;}
+    }
+
+    label{
+      font-weight:900;
+      font-size:12px;
+      display:flex;
+      gap:8px;
+      align-items:baseline;
+      flex-wrap:wrap;
+    }
+    input[type="text"], input[type="number"], select, textarea{
+      width:100%;
+      padding:10px 11px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+    textarea{resize:vertical; min-height:64px}
+
+    .btnRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    button{
+      border:0;
+      border-radius:12px;
+      padding:10px 12px;
+      font-weight:900;
+      cursor:pointer;
+      background:linear-gradient(135deg, rgba(124,58,237,.92), rgba(6,182,212,.92));
+      color:white;
+    }
+    button.secondary{
+      background:#fff;
+      color:var(--ink);
+      border:1px solid var(--line);
+    }
+    button.ghost{
+      background:transparent;
+      color:var(--ink);
+      border:1px dashed var(--line);
+    }
+    .fileBtn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border:1px dashed var(--line);
+      border-radius:12px;
+      padding:10px 12px;
+      font-weight:900;
+      cursor:pointer;
+      background:rgba(255,255,255,.75);
+      user-select:none;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:var(--soft);
+      font-weight:900;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .tableWrap{
+      width:100%;
+      overflow-x:auto;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+    }
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:780px;
+    }
+    th,td{
+      border-bottom:1px solid var(--line);
+      padding:9px 10px;
+      vertical-align:top;
+      font-size:13px;
+    }
+    th{
+      background:var(--soft);
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.02em;
+      font-size:12px;
+      text-align:left;
+    }
+    tr:last-child td{border-bottom:0}
+    table input[type="text"], table input[type="number"], table select{
+      padding:8px 9px;
+      border-radius:10px;
+      font-size:13px;
+    }
+    .rowBtn{
+      padding:8px 10px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      font-weight:900;
+    }
+    .rowBtn.danger{border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.08);}
+
+    .kpis{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
+    @media (max-width: 980px){ .kpis{grid-template-columns:1fr} }
+    .kpi{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+      background:linear-gradient(180deg, #fff 0%, #fcfcff 100%);
+    }
+    .kpi .name{font-weight:900; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center;}
+    .kpi .value{font-family:var(--mono); font-weight:900; font-size:18px; margin-top:6px;}
+    .kpi .hint{color:var(--muted); font-size:12px; line-height:1.35; margin-top:6px;}
+    .mono{font-family:var(--mono);}
+    .divider{height:1px; background:var(--line); margin:12px 0;}
+
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:12px; font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .tag.good{ border-color: rgba(22,163,74,.25); background: rgba(22,163,74,.08); color: var(--good); }
+    .tag.warn{ border-color: rgba(245,158,11,.25); background: rgba(245,158,11,.10); color: var(--warn); }
+    .tag.bad { border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.10); color: var(--bad); }
+
+    .callout{
+      border:1px solid rgba(124,58,237,.18);
+      background:linear-gradient(135deg, rgba(124,58,237,.07), rgba(6,182,212,.06));
+      border-radius:14px;
+      padding:10px;
+      color:var(--ink);
+      line-height:1.4;
+      font-size:12px;
+    }
+    .mutedLine{color:var(--muted); font-size:12px; line-height:1.35;}
+
+    .toast{
+      position:fixed;
+      right:16px;
+      bottom:16px;
+      background:#111827;
+      color:#fff;
+      padding:10px 12px;
+      border-radius:14px;
+      box-shadow:var(--shadow);
+      font-weight:900;
+      opacity:0;
+      transform: translateY(10px);
+      transition:.2s ease;
+      pointer-events:none;
+      max-width:min(520px, calc(100vw - 32px));
+      line-height:1.35;
+      z-index:1000;
+    }
+    .toast.show{opacity:1; transform: translateY(0);}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="titleRow">
+    <span class="badge">🧵✨ Bracelet Cost Accounting</span>
+    <span class="badge">🏭 Manufacturing Costs</span>
+    <span class="badge">⬇️ Export TXT • 🧩 Export/Import JSON</span>
+  </div>
+  <h1>Manufacturing Cost per Bracelet (Cute + Intuitive)</h1>
+  <p class="sub">
+    This calculates the <b>cost of each physical unit</b> you produce (bracelets). It separates:
+    <b>Manufacturing costs</b> (becomes unit cost) vs <b>Selling/Other expenses</b> (do NOT become unit cost). 🧠
+  </p>
+</header>
+
+<section class="layout">
+
+  <!-- LEFT: INPUTS (scrolls) -->
+  <section class="panel">
+    <div class="panelHead">
+      <h2>🧾 Inputs (scroll this side)</h2>
+      <div class="btnRow">
+        <button id="btnRecalc" type="button">🔄 Recalculate</button>
+        <button id="btnReset" type="button" class="secondary">🧼 Reset</button>
+      </div>
+
+      <div class="btnRow" style="width:100%">
+        <button id="btnExportTXT" type="button" class="ghost">📝 Export Summary (TXT)</button>
+        <button id="btnExportJSON" type="button" class="ghost">🧩 Export JSON</button>
+
+        <label class="fileBtn" for="jsonFile">
+          📥 Import JSON
+          <input id="jsonFile" type="file" accept=".json,application/json" hidden />
+        </label>
+
+        <span class="pill" id="saveHint">Autosaves nothing (export if you want!)</span>
+      </div>
+    </div>
+
+    <div class="panelBody inputsScroll">
+
+      <!-- Setup -->
+      <div class="card">
+        <div class="cardTitle">🏷️ Production Setup <span class="mini">“What are we making and how many?”</span></div>
+        <div class="grid">
+          <div class="field small">
+            <label>Product Name <span class="mini">(label)</span></label>
+            <input id="productName" type="text" value="Beaded Bracelet" />
+          </div>
+          <div class="field small">
+            <label>Batch Name <span class="mini">(optional)</span></label>
+            <input id="batchName" type="text" value="January Batch" />
+          </div>
+          <div class="field small">
+            <label>Units Produced <span class="mini">(bracelets made)</span></label>
+            <input id="unitsProduced" type="number" min="0" step="1" value="50" />
+          </div>
+
+          <div class="field wide">
+            <div class="callout">
+              ✅ <b>Manufacturing costs</b> = direct materials + direct labor + factory overhead (these become <b>unit cost</b>).<br/>
+              ❌ <b>Do NOT include</b> ads, commissions, booth rent for selling, shipping promos, packaging for shipping (those are selling/fulfillment).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Materials -->
+      <div class="card">
+        <div class="cardTitle">🧵 1) Direct Materials <span class="mini">“Stuff the bracelet is made out of.”</span></div>
+        <div class="mutedLine" style="margin-bottom:10px">
+          Add only materials that become part of the bracelet: beads, cord, clasp, charms, etc. 🧿
+        </div>
+
+        <div class="btnRow" style="justify-content:space-between; margin-bottom:10px">
+          <span class="pill">➕ Add materials below</span>
+          <button type="button" class="secondary" id="btnAddMat">➕ Add Material</button>
+        </div>
+
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28%">Material Name</th>
+                <th style="width:14%">Qty Used</th>
+                <th style="width:16%">Unit Size</th>
+                <th style="width:18%">Unit Cost</th>
+                <th style="width:16%">Cost</th>
+                <th style="width:8%"></th>
+              </tr>
+            </thead>
+            <tbody id="matBody"></tbody>
+          </table>
+        </div>
+
+        <div class="divider"></div>
+        <div class="grid">
+          <div class="field small">
+            <label>Materials Total <span class="mini">(auto)</span></label>
+            <input id="matTotal" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Materials per Unit <span class="mini">(auto)</span></label>
+            <input id="matPerUnit" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Tip <span class="mini">(sanity check)</span></label>
+            <input id="matTip" type="text" disabled />
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Labor -->
+      <div class="card">
+        <div class="cardTitle">🧑‍🏭 2) Direct Labor <span class="mini">“Hands making the bracelets.”</span></div>
+        <div class="mutedLine" style="margin-bottom:10px">
+          Only include time spent <b>making</b> the bracelets (assembling, beading, finishing). Not replying to DMs, posting ads, manning the stall. 😭
+        </div>
+        <div class="grid">
+          <div class="field small">
+            <label>Workers <span class="mini">(count)</span></label>
+            <input id="workers" type="number" min="0" step="1" value="2" />
+          </div>
+          <div class="field small">
+            <label>Cost per Hour <span class="mini">(per worker)</span></label>
+            <input id="ratePerHour" type="number" min="0" step="0.01" value="60" />
+          </div>
+          <div class="field small">
+            <label>Hours <span class="mini">(can be decimals)</span></label>
+            <input id="hours" type="number" min="0" step="0.01" value="3.5" />
+          </div>
+
+          <div class="field small">
+            <label>Labor Total <span class="mini">(auto)</span></label>
+            <input id="laborTotal" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Labor per Unit <span class="mini">(auto)</span></label>
+            <input id="laborPerUnit" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Tip <span class="mini">(auto)</span></label>
+            <input id="laborTip" type="text" disabled />
+          </div>
+        </div>
+      </div>
+
+      <!-- Overhead -->
+      <div class="card">
+        <div class="cardTitle">🏭 3) Manufacturing Overhead <span class="mini">“Production support costs (not traceable per bracelet).”</span></div>
+
+        <div class="callout" style="margin-bottom:10px">
+          <b>YES ✅ (Overhead):</b> janitor/supervisor pay, glue/tape used generally, workshop electricity, tool repairs, depreciation, factory admin/accountant for production records.<br/>
+          <b>NO ❌ (Selling/Other):</b> ads, commissions, booth display stands, shipping promos, influencer fees.
+        </div>
+
+        <div class="btnRow" style="justify-content:space-between; margin-bottom:10px">
+          <span class="pill">✨ Add overhead items below</span>
+          <button type="button" class="secondary" id="btnAddOH">➕ Add Overhead</button>
+        </div>
+
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:22%">Category</th>
+                <th style="width:46%">Description</th>
+                <th style="width:16%">Amount</th>
+                <th style="width:16%">Cost</th>
+                <th style="width:8%"></th>
+              </tr>
+            </thead>
+            <tbody id="ohBody"></tbody>
+          </table>
+        </div>
+
+        <div class="divider"></div>
+        <div class="grid">
+          <div class="field small">
+            <label>Overhead Total <span class="mini">(auto)</span></label>
+            <input id="ohTotal" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Overhead per Unit <span class="mini">(auto)</span></label>
+            <input id="ohPerUnit" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Tip <span class="mini">(auto)</span></label>
+            <input id="ohTip" type="text" disabled />
+          </div>
+        </div>
+      </div>
+
+      <!-- Selling / Other -->
+      <div class="card">
+        <div class="cardTitle">📣 4) Selling / Other Expenses <span class="mini">“These are NOT part of unit cost.”</span></div>
+        <div class="mutedLine" style="margin-bottom:10px">
+          Put advertising fees, commissions, booth/stall stands, packing for shipping, delivery promos here. These are tracked separately. 🧾
+        </div>
+
+        <div class="btnRow" style="justify-content:space-between; margin-bottom:10px">
+          <span class="pill">➕ Add selling/other items</span>
+          <button type="button" class="secondary" id="btnAddSell">➕ Add Expense</button>
+        </div>
+
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28%">Type</th>
+                <th style="width:44%">Description</th>
+                <th style="width:14%">Amount</th>
+                <th style="width:14%">Cost</th>
+                <th style="width:8%"></th>
+              </tr>
+            </thead>
+            <tbody id="sellBody"></tbody>
+          </table>
+        </div>
+
+        <div class="divider"></div>
+        <div class="grid">
+          <div class="field small">
+            <label>Selling/Other Total <span class="mini">(auto)</span></label>
+            <input id="sellTotal" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Per Unit (informational) <span class="mini">(sell ÷ units)</span></label>
+            <input id="sellPerUnit" type="text" disabled />
+          </div>
+          <div class="field small">
+            <label>Tip <span class="mini">(auto)</span></label>
+            <input id="sellTip" type="text" disabled />
+          </div>
+        </div>
+      </div>
+
+      <div class="mutedLine">
+        👀 This side scrolls independently so you never lose the Outputs panel. If you want a record, export TXT or JSON.
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: OUTPUTS (stays visible) -->
+  <section class="panel outputsStick">
+    <div class="panelHead">
+      <h2>📤 Outputs (always visible)</h2>
+      <span class="tag" id="healthTag">🧠 Ready</span>
+    </div>
+
+    <div class="panelBody outputsScroll">
+
+      <div class="card">
+        <div class="cardTitle">✨ Unit Cost Summary <span class="mini">(Manufacturing only)</span></div>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="name">🧵 Direct Materials</div>
+            <div class="value" id="kpiMat">₱0.00</div>
+            <div class="hint">Beads/cord/clasp/charms… the bracelet is made of.</div>
+          </div>
+          <div class="kpi">
+            <div class="name">🧑‍🏭 Direct Labor</div>
+            <div class="value" id="kpiLabor">₱0.00</div>
+            <div class="hint">Workers × rate × hours (making bracelets).</div>
+          </div>
+          <div class="kpi">
+            <div class="name">🏭 Manufacturing Overhead</div>
+            <div class="value" id="kpiOH">₱0.00</div>
+            <div class="hint">Indirect production costs (rent, utilities, glue, supervisor).</div>
+          </div>
+          <div class="kpi">
+            <div class="name">📦 Total Manufacturing Cost</div>
+            <div class="value" id="kpiMfgTotal">₱0.00</div>
+            <div class="hint"><span class="mono">Materials + Labor + Overhead</span></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="name">🧮 Cost per Bracelet</div>
+            <div class="value" id="kpiUnitCost">₱0.00</div>
+            <div class="hint"><span class="mono">Total Manufacturing ÷ Units Produced</span></div>
+          </div>
+          <div class="kpi">
+            <div class="name">📣 Selling/Other (separate)</div>
+            <div class="value" id="kpiSell">₱0.00</div>
+            <div class="hint">Ads, booth display stands, commissions, shipping promos…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">🧾 Friendly Breakdown <span class="mini">(human readable)</span></div>
+        <div id="friendly"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">🧠 Sanity Checks <span class="mini">(to catch “unhinged inputs”)</span></div>
+        <div id="checks"></div>
+      </div>
+
+      <div class="mutedLine">
+        Tip: If you want even more “real-life,” we can add: scrap/wastage %, defective units, and desired markup. 😭
+      </div>
+
+    </div>
+  </section>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const el = (id)=>document.getElementById(id);
+
+  const money = (n)=>{
+    const v = Number.isFinite(n) ? n : 0;
+    return new Intl.NumberFormat("en-PH", { style:"currency", currency:"PHP" }).format(v);
+  };
+  const num = (n)=> Math.max(0, Number(n)||0);
+  const int = (n)=> Math.max(0, Math.floor(Number(n)||0));
+
+  function toast(msg){
+    const t = el("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(()=>t.classList.remove("show"), 2200);
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+
+  // -------------------------
+  // Row factories (tables)
+  // -------------------------
+  let matId=1, ohId=1, sellId=1;
+
+  function addMaterialRow(data={}){
+    const tr = document.createElement("tr");
+    tr.dataset.id = "m"+(matId++);
+    tr.innerHTML = `
+      <td><input type="text" class="mName" value="${escapeHtml(data.name ?? "Beads")}" /></td>
+      <td><input type="number" class="mQty" min="0" step="0.01" value="${data.qty ?? 1}" /></td>
+      <td><input type="text" class="mUnit" value="${escapeHtml(data.unit ?? "pack")}" /></td>
+      <td><input type="number" class="mCost" min="0" step="0.01" value="${data.unitCost ?? 50}" /></td>
+      <td class="mono mLine">₱0.00</td>
+      <td><button type="button" class="rowBtn danger">✖</button></td>
+    `;
+    el("matBody").appendChild(tr);
+
+    tr.querySelectorAll("input").forEach(inp=>{
+      inp.addEventListener("input", recalc);
+      inp.addEventListener("change", recalc);
+    });
+    tr.querySelector("button").addEventListener("click", ()=>{
+      tr.remove(); recalc(); toast("Removed material ✖");
+    });
+    recalc();
+  }
+
+  const OH_CATS = [
+    "Indirect Labor",
+    "Indirect Materials",
+    "Equipment/Tools",
+    "Factory/Admin",
+    "Utilities",
+    "Repairs/Maintenance",
+    "Other Overhead"
+  ];
+
+  function addOverheadRow(data={}){
+    const tr = document.createElement("tr");
+    tr.dataset.id = "o"+(ohId++);
+    const catOptions = OH_CATS.map(c=>`<option ${c===(data.category ?? "Indirect Labor")?"selected":""}>${escapeHtml(c)}</option>`).join("");
+    tr.innerHTML = `
+      <td>
+        <select class="oCat">${catOptions}</select>
+        <div class="mutedLine" style="margin-top:6px; font-size:11px">Keep it production-related 🏭</div>
+      </td>
+      <td><input type="text" class="oDesc" value="${escapeHtml(data.desc ?? "Workshop electricity")}" /></td>
+      <td><input type="number" class="oAmt" min="0" step="0.01" value="${data.amount ?? 120}" /></td>
+      <td class="mono oLine">₱0.00</td>
+      <td><button type="button" class="rowBtn danger">✖</button></td>
+    `;
+    el("ohBody").appendChild(tr);
+
+    tr.querySelectorAll("input,select").forEach(inp=>{
+      inp.addEventListener("input", recalc);
+      inp.addEventListener("change", recalc);
+    });
+    tr.querySelector("button").addEventListener("click", ()=>{
+      tr.remove(); recalc(); toast("Removed overhead ✖");
+    });
+    recalc();
+  }
+
+  const SELL_TYPES = ["Advertising", "Commission", "Booth/Display", "Shipping/Fulfillment", "Other Selling"];
+
+  function addSellRow(data={}){
+    const tr = document.createElement("tr");
+    tr.dataset.id = "s"+(sellId++);
+    const options = SELL_TYPES.map(t=>`<option ${t===(data.type ?? "Advertising")?"selected":""}>${escapeHtml(t)}</option>`).join("");
+    tr.innerHTML = `
+      <td><select class="sType">${options}</select></td>
+      <td><input type="text" class="sDesc" value="${escapeHtml(data.desc ?? "Facebook ads")}" /></td>
+      <td><input type="number" class="sAmt" min="0" step="0.01" value="${data.amount ?? 0}" /></td>
+      <td class="mono sLine">₱0.00</td>
+      <td><button type="button" class="rowBtn danger">✖</button></td>
+    `;
+    el("sellBody").appendChild(tr);
+
+    tr.querySelectorAll("input,select").forEach(inp=>{
+      inp.addEventListener("input", recalc);
+      inp.addEventListener("change", recalc);
+    });
+    tr.querySelector("button").addEventListener("click", ()=>{
+      tr.remove(); recalc(); toast("Removed selling expense ✖");
+    });
+    recalc();
+  }
+
+  // -------------------------
+  // Computation
+  // -------------------------
+  function sumMaterials(){
+    let total=0;
+    el("matBody").querySelectorAll("tr").forEach(tr=>{
+      const qty = num(tr.querySelector(".mQty").value);
+      const unitCost = num(tr.querySelector(".mCost").value);
+      const line = qty * unitCost;
+      total += line;
+      tr.querySelector(".mLine").textContent = money(line);
+    });
+    return total;
+  }
+  function sumOverhead(){
+    let total=0;
+    el("ohBody").querySelectorAll("tr").forEach(tr=>{
+      const amt = num(tr.querySelector(".oAmt").value);
+      total += amt;
+      tr.querySelector(".oLine").textContent = money(amt);
+    });
+    return total;
+  }
+  function sumSelling(){
+    let total=0;
+    el("sellBody").querySelectorAll("tr").forEach(tr=>{
+      const amt = num(tr.querySelector(".sAmt").value);
+      total += amt;
+      tr.querySelector(".sLine").textContent = money(amt);
+    });
+    return total;
+  }
+
+  function recalc(){
+    const units = int(el("unitsProduced").value);
+
+    const matTotal = sumMaterials();
+    const workers = int(el("workers").value);
+    const rate = num(el("ratePerHour").value);
+    const hours = num(el("hours").value);
+    const laborTotal = workers * rate * hours;
+
+    const ohTotal = sumOverhead();
+    const sellTotal = sumSelling();
+
+    const mfgTotal = matTotal + laborTotal + ohTotal;
+    const unitCost = units>0 ? (mfgTotal / units) : 0;
+
+    // per-unit breakdowns
+    const matPU = units>0 ? (matTotal/units) : 0;
+    const laborPU = units>0 ? (laborTotal/units) : 0;
+    const ohPU = units>0 ? (ohTotal/units) : 0;
+    const sellPU = units>0 ? (sellTotal/units) : 0;
+
+    // Fill inputs totals
+    el("matTotal").value = money(matTotal);
+    el("matPerUnit").value = money(matPU);
+    el("matTip").value = (matTotal===0) ? "Add at least 1 material 🧿" : "OK ✅";
+
+    el("laborTotal").value = money(laborTotal);
+    el("laborPerUnit").value = money(laborPU);
+    el("laborTip").value = (workers===0 || hours===0) ? "Labor is zero (is that intended?) 🫥" : "OK ✅";
+
+    el("ohTotal").value = money(ohTotal);
+    el("ohPerUnit").value = money(ohPU);
+    el("ohTip").value = (ohTotal===0) ? "Overhead is zero (common for home setups) 🏠" : "OK ✅";
+
+    el("sellTotal").value = money(sellTotal);
+    el("sellPerUnit").value = money(sellPU);
+    el("sellTip").value = (sellTotal===0) ? "No selling costs listed 📣" : "Tracked separately ✅";
+
+    // KPIs
+    el("kpiMat").textContent = money(matTotal);
+    el("kpiLabor").textContent = money(laborTotal);
+    el("kpiOH").textContent = money(ohTotal);
+    el("kpiMfgTotal").textContent = money(mfgTotal);
+    el("kpiUnitCost").textContent = money(unitCost);
+    el("kpiSell").textContent = money(sellTotal);
+
+    // Friendly breakdown
+    const product = el("productName").value.trim() || "Bracelet";
+    const batch = el("batchName").value.trim();
+    el("friendly").innerHTML = `
+      <div class="mutedLine">
+        <b>Product:</b> ${escapeHtml(product)} ${batch?`<span class="pill">Batch: ${escapeHtml(batch)}</span>`:""}
+      </div>
+      <div class="divider"></div>
+      <div class="mutedLine">
+        🧵 Materials: <span class="mono"><b>${money(matTotal)}</b></span> (${money(matPU)}/unit)<br/>
+        🧑‍🏭 Labor: <span class="mono"><b>${money(laborTotal)}</b></span> (${money(laborPU)}/unit)<br/>
+        🏭 Overhead: <span class="mono"><b>${money(ohTotal)}</b></span> (${money(ohPU)}/unit)<br/>
+        <div class="divider"></div>
+        📦 <b>Total manufacturing</b>: <span class="mono"><b>${money(mfgTotal)}</b></span><br/>
+        🧮 <b>Unit cost</b> (per bracelet): <span class="mono"><b>${money(unitCost)}</b></span><br/>
+        <div class="divider"></div>
+        📣 Selling/Other (separate): <span class="mono"><b>${money(sellTotal)}</b></span> (${money(sellPU)}/unit info-only)
+      </div>
+    `;
+
+    // Checks + tag
+    const checks = [];
+    if (units === 0) checks.push(["bad","🚨 Units Produced is 0 — unit cost can’t be computed."]);
+    if (matTotal === 0) checks.push(["warn","🧿 Materials total is 0 — are you sure you added the bracelet materials?"]);
+    if (workers === 0 || hours === 0) checks.push(["warn","🫥 Labor is 0 — if you paid yourself/others, add it for real unit cost."]);
+    if (sellTotal > 0 && units > 0 && sellPU > unitCost) checks.push(["warn","📣 Selling per unit is higher than manufacturing per unit — could be OK, but double-check."]);
+    if (mfgTotal === 0) checks.push(["bad","💥 Manufacturing total is 0 — nothing to compute."]);
+
+    const hasBad = checks.some(x=>x[0]==="bad");
+    const hasWarn = checks.some(x=>x[0]==="warn");
+    const tag = el("healthTag");
+    if (hasBad){ tag.className="tag bad"; tag.textContent="🚨 Needs Fixing"; }
+    else if (hasWarn){ tag.className="tag warn"; tag.textContent="⚠️ Check Inputs"; }
+    else { tag.className="tag good"; tag.textContent="✅ Looks OK"; }
+
+    el("checks").innerHTML = checks.length
+      ? checks.map(([lvl,msg])=>{
+          const cls = (lvl==="bad") ? "tag bad" : "tag warn";
+          return `<div style="margin:8px 0"><span class="${cls}">${escapeHtml(msg)}</span></div>`;
+        }).join("")
+      : `<div class="tag good">✨ All checks passed. Your unit cost looks consistent.</div>`;
+  }
+
+  // -------------------------
+  // Export / Import
+  // -------------------------
+  function getState(){
+    const materials = [];
+    el("matBody").querySelectorAll("tr").forEach(tr=>{
+      materials.push({
+        name: tr.querySelector(".mName").value.trim(),
+        qty: num(tr.querySelector(".mQty").value),
+        unit: tr.querySelector(".mUnit").value.trim(),
+        unitCost: num(tr.querySelector(".mCost").value)
+      });
+    });
+
+    const overhead = [];
+    el("ohBody").querySelectorAll("tr").forEach(tr=>{
+      overhead.push({
+        category: tr.querySelector(".oCat").value,
+        desc: tr.querySelector(".oDesc").value.trim(),
+        amount: num(tr.querySelector(".oAmt").value)
+      });
+    });
+
+    const selling = [];
+    el("sellBody").querySelectorAll("tr").forEach(tr=>{
+      selling.push({
+        type: tr.querySelector(".sType").value,
+        desc: tr.querySelector(".sDesc").value.trim(),
+        amount: num(tr.querySelector(".sAmt").value)
+      });
+    });
+
+    return {
+      meta:{
+        app:"bracelet-cost-accounting",
+        version:1,
+        savedAtISO:new Date().toISOString()
+      },
+      inputs:{
+        productName: el("productName").value.trim(),
+        batchName: el("batchName").value.trim(),
+        unitsProduced: int(el("unitsProduced").value),
+        labor:{
+          workers: int(el("workers").value),
+          ratePerHour: num(el("ratePerHour").value),
+          hours: num(el("hours").value)
+        },
+        directMaterials: materials,
+        overhead: overhead,
+        sellingOther: selling
+      }
+    };
+  }
+
+  function applyState(state){
+    if(!state?.inputs) throw new Error("Invalid JSON: missing inputs.");
+
+    el("productName").value = state.inputs.productName ?? "";
+    el("batchName").value = state.inputs.batchName ?? "";
+    el("unitsProduced").value = state.inputs.unitsProduced ?? 0;
+
+    el("workers").value = state.inputs.labor?.workers ?? 0;
+    el("ratePerHour").value = state.inputs.labor?.ratePerHour ?? 0;
+    el("hours").value = state.inputs.labor?.hours ?? 0;
+
+    // Clear tables
+    el("matBody").innerHTML = "";
+    el("ohBody").innerHTML = "";
+    el("sellBody").innerHTML = "";
+
+    (state.inputs.directMaterials ?? []).forEach(addMaterialRow);
+    (state.inputs.overhead ?? []).forEach(addOverheadRow);
+    (state.inputs.sellingOther ?? []).forEach(addSellRow);
+
+    // If any list is empty, add a starter row
+    if (!el("matBody").children.length) addMaterialRow();
+    if (!el("ohBody").children.length) addOverheadRow();
+    if (!el("sellBody").children.length) addSellRow({amount:0});
+
+    toast("Imported JSON 📥");
+    recalc();
+  }
+
+  function downloadText(filename, text, mime="text/plain"){
+    const blob = new Blob([text], {type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJSON(){
+    const state = getState();
+    const pretty = JSON.stringify(state, null, 2);
+    const stamp = new Date().toISOString().replaceAll(":","-").slice(0,19);
+    downloadText(`bracelet-cost_${stamp}.json`, pretty, "application/json");
+    toast("Exported JSON 🧩");
+  }
+
+  function exportTXT(){
+    const state = getState();
+    const units = int(state.inputs.unitsProduced);
+    const workers = int(state.inputs.labor.workers);
+    const rate = num(state.inputs.labor.ratePerHour);
+    const hours = num(state.inputs.labor.hours);
+
+    // compute fresh
+    const matTotal = state.inputs.directMaterials.reduce((s,m)=> s + (num(m.qty)*num(m.unitCost)), 0);
+    const laborTotal = workers * rate * hours;
+    const ohTotal = state.inputs.overhead.reduce((s,o)=> s + num(o.amount), 0);
+    const sellTotal = state.inputs.sellingOther.reduce((s,x)=> s + num(x.amount), 0);
+    const mfgTotal = matTotal + laborTotal + ohTotal;
+    const unitCost = units>0 ? (mfgTotal/units) : 0;
+
+    const lines = [];
+    lines.push("🧵✨ BRACELET COST ACCOUNTING SUMMARY");
+    lines.push("==================================");
+    lines.push(`🏷️ Product: ${state.inputs.productName || "Bracelet"}`);
+    if (state.inputs.batchName) lines.push(`📦 Batch: ${state.inputs.batchName}`);
+    lines.push(`🧮 Units Produced: ${units}`);
+    lines.push("");
+
+    lines.push("🏭 MANUFACTURING COSTS (become unit cost)");
+    lines.push(`🧵 Direct Materials: ${money(matTotal)}`);
+    lines.push(`🧑‍🏭 Direct Labor: ${money(laborTotal)}  (workers ${workers} × ${money(rate)}/hr × ${hours} hrs)`);
+    lines.push(`🏭 Manufacturing Overhead: ${money(ohTotal)}`);
+    lines.push(`📦 Total Manufacturing Cost: ${money(mfgTotal)}`);
+    lines.push(`🧮 Unit Cost (per bracelet): ${money(unitCost)}`);
+    lines.push("");
+
+    lines.push("📣 SELLING / OTHER EXPENSES (separate; NOT part of unit cost)");
+    lines.push(`📣 Total Selling/Other: ${money(sellTotal)}`);
+    lines.push("");
+
+    lines.push("🧾 QUICK LISTS");
+    lines.push("Direct Materials:");
+    if (state.inputs.directMaterials.length){
+      state.inputs.directMaterials.forEach(m=>{
+        const line = num(m.qty)*num(m.unitCost);
+        lines.push(`  • ${m.name || "Material"} — ${m.qty} ${m.unit || "unit"} × ${money(m.unitCost)} = ${money(line)}`);
+      });
+    } else lines.push("  • (none)");
+
+    lines.push("Overhead:");
+    if (state.inputs.overhead.length){
+      state.inputs.overhead.forEach(o=>{
+        lines.push(`  • [${o.category || "Overhead"}] ${o.desc || "Item"} = ${money(o.amount)}`);
+      });
+    } else lines.push("  • (none)");
+
+    lines.push("Selling/Other:");
+    if (state.inputs.sellingOther.length){
+      state.inputs.sellingOther.forEach(s=>{
+        lines.push(`  • [${s.type || "Other"}] ${s.desc || "Item"} = ${money(s.amount)}`);
+      });
+    } else lines.push("  • (none)");
+
+    const stamp = new Date().toISOString().replaceAll(":","-").slice(0,19);
+    downloadText(`bracelet-cost_summary_${stamp}.txt`, lines.join("\n"), "text/plain");
+    toast("Exported TXT 📝");
+  }
+
+  function importJSONFile(file){
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const obj = JSON.parse(String(reader.result));
+        applyState(obj);
+      }catch(e){
+        toast("JSON import failed: " + (e?.message || "invalid file"));
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetAll(){
+    el("productName").value = "Beaded Bracelet";
+    el("batchName").value = "January Batch";
+    el("unitsProduced").value = "50";
+    el("workers").value = "2";
+    el("ratePerHour").value = "60";
+    el("hours").value = "3.5";
+
+    el("matBody").innerHTML = "";
+    el("ohBody").innerHTML = "";
+    el("sellBody").innerHTML = "";
+
+    addMaterialRow({name:"Beads", qty:2, unit:"pack", unitCost:50});
+    addMaterialRow({name:"Cord", qty:1, unit:"roll", unitCost:80});
+    addMaterialRow({name:"Clasp", qty:50, unit:"pcs", unitCost:2});
+
+    addOverheadRow({category:"Utilities", desc:"Workshop electricity", amount:120});
+    addOverheadRow({category:"Indirect Materials", desc:"Glue / tape (production use)", amount:50});
+    addOverheadRow({category:"Factory/Admin", desc:"Workshop rent share", amount:150});
+
+    addSellRow({type:"Advertising", desc:"Facebook ads", amount:0});
+    toast("Reset done 🧼");
+    recalc();
+  }
+
+  // -------------------------
+  // Wiring
+  // -------------------------
+  const baseInputs = ["productName","batchName","unitsProduced","workers","ratePerHour","hours"];
+  baseInputs.forEach(id=>{
+    el(id).addEventListener("input", recalc);
+    el(id).addEventListener("change", recalc);
+  });
+
+  el("btnAddMat").addEventListener("click", ()=>addMaterialRow({name:"Charm", qty:10, unit:"pcs", unitCost:3}));
+  el("btnAddOH").addEventListener("click", ()=>addOverheadRow({category:"Indirect Labor", desc:"Supervisor / helper", amount:0}));
+  el("btnAddSell").addEventListener("click", ()=>addSellRow({type:"Advertising", desc:"Ads", amount:0}));
+
+  el("btnRecalc").addEventListener("click", recalc);
+  el("btnReset").addEventListener("click", resetAll);
+
+  el("btnExportJSON").addEventListener("click", exportJSON);
+  el("btnExportTXT").addEventListener("click", exportTXT);
+
+  el("jsonFile").addEventListener("change", (e)=>{
+    const f = e.target.files?.[0];
+    if (f) importJSONFile(f);
+    e.target.value = "";
+  });
+
+  // Init
+  resetAll();
+</script>
+</body>
+</html>
